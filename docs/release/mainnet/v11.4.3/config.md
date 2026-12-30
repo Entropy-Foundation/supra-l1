@@ -36,7 +36,7 @@ Identical in structure and purpose to the same fields in `smr_settings.toml` (se
 
 ### Changed default: `max_view_function_gas_amount`
 
-The default gas budget for view-function execution (applied when the field is omitted from `config.toml`) changed from `u64::MAX` (effectively unlimited) to `2000000000`, matching the Aptos API default, which corresponds to the maximum gas allowed for a single transaction. A bounded default ensures every view-function call is metered, so no single call can consume execution capacity without limit. Nodes that set the field explicitly are unaffected.
+The default gas budget for view-function execution (applied when the field is omitted from `config.toml`) changed from `u64::MAX` (effectively unlimited) to `2000000000`, which corresponds to the maximum gas allowed for a single transaction. A bounded default ensures every view-function call is metered, so no single call can consume execution capacity without limit. Nodes that set the field explicitly are unaffected.
 
 View-function execution now also runs on the blocking thread pool under the API-wide concurrency limit rather than on the async worker threads, and the deprecated `/rpc/v1/view` endpoint respects this setting instead of a hard-coded unlimited budget.
 

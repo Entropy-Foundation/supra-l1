@@ -30,7 +30,6 @@ Both files are expected to be located in the node's home directory (typically `$
     - [\[executor\_hook\_config\]](#executor_hook_config)
     - [`prometheus_exporter_port`](#prometheus_exporter_port)
     - [Console ports](#console-ports)
-    - [\[p2p\_auth\]](#p2p_auth)
     - [Complete smr\_settings.toml Example](#complete-smr_settingstoml-example)
   - [genesis\_parameters.toml](#genesis_parameterstoml)
     - [\[instance\]](#instance)
@@ -139,9 +138,14 @@ Configures the WebSocket server used for RPC node synchronization.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `root_ca_cert_path` | string | Path to the root CA certificate file. |
+| `root_ca_cert_path` | string | **Required.** Path to the root CA certificate file. |
 | `cert_path` | string | Path to the server TLS certificate file. |
 | `private_key_path` | string | Path to the server private key file. |
+
+`root_ca_cert_path` is the only certificate authority this validator will accept RPC node
+certificates from — validators generally act as their own CA, in which case it is the CA
+certificate that issued the client certificates handed out to RPC node operators. The node does
+not start if the field is missing or blank.
 
 **Example:**
 ```toml
@@ -151,12 +155,63 @@ cert_path = "/node/server_supra_certificate.pem"
 private_key_path = "/node/server_supra_key.pem"
 ```
 
-Two optional parameters sit directly under `[node.ws_server]`:
+**Pinning the RPC nodes you serve** — optional, recommended for a known, stable set:
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `allowed_client_certificate_hashes` | array of hex strings | unset | The RPC-node certificates admitted on this channel. |
+
+`root_ca_cert_path` establishes that your CA issued a certificate; it does not establish that the
+certificate was issued for this channel. Listing the certificates you intend to serve closes the
+set. Each entry is the hex-encoded **Keccak-256** digest of the certificate's DER encoding — the
+value the node logs on every accepted connection:
+
+```
+RPC Server: Accepted connection from 10.0.0.7:51234; certificate hash 9f2c…
+```
+
+```toml
+[node.ws_server]
+allowed_client_certificate_hashes = [
+  "0x9f2c...",  # rpc-1
+  "0x41ab...",  # rpc-2
+]
+```
+
+Both spellings are accepted — bare, as the log prints it, and `0x`-prefixed as above.
+
+> **Keccak-256, not the SHA-256 fingerprint.** `openssl x509 -fingerprint -sha256` prints a
+> different digest of the same certificate, and it is also 32 bytes — so it parses, the node
+> starts, and every RPC node is then refused. Take the value from the log line above, or compute
+> it directly:
+>
+> ```bash
+> openssl x509 -in client_supra_certificate.pem -outform der | keccak-256sum
+> ```
+
+A client whose certificate is not listed is refused after the TLS handshake, and the hash it
+presented is logged so you can add it if the refusal was unintended. When the field is omitted,
+any certificate your CA issued is admitted. An entry that is not a 32-byte hex digest stops the
+node from starting rather than being skipped — skipping it would silently lock out the RPC node it
+names. Update the list whenever an RPC node's certificate is reissued; changes need a restart.
+
+Further optional parameters sit directly under `[node.ws_server]`:
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `transaction_forward_channel_capacity` | integer | `102400` | Capacity of the per-connection channel buffering outbound sync messages (certified blocks, transaction-inclusion certificates, committee authorizations) to a downstream RPC node. Messages are **dropped** when the buffer is full, so size it for the expected sync fan-out. |
 | `termination_policy` | see below | `ignore_failed` | Whether to close a WebSocket connection after repeated failed transmissions. |
+| `max_concurrent_tls_handshakes` | integer | `256` | Upper bound on TLS handshakes the server runs concurrently. A connection accepted past this limit is dropped immediately rather than queued. |
+| `max_concurrent_tls_handshakes_per_source` | integer | `8` | Upper bound on the TLS handshakes any one source address may have in flight. Keeps a single host from taking the whole `max_concurrent_tls_handshakes` budget. Raise it where several RPC nodes reach the validator from one address, behind a shared egress IP or a NAT. |
+| `tls_handshake_timeout_secs` | integer (seconds) | `10` | How long a connection has to complete the TLS handshake before it is dropped. |
+| `websocket_upgrade_timeout_secs` | integer (seconds) | `10` | How long a connection that has completed the TLS handshake has to reach a live WebSocket before it is dropped. Covers reading the client's HTTP request headers and writing the response that hands the connection over to the WebSocket. |
+
+All four must be at least `1`; a `0` is refused at startup, since it would refuse every connection rather than lift the limit. Two further combinations are refused at startup rather than accepted as written:
+
+- Either concurrency bound above `1048576`, or either timeout above `86400` seconds. Both are far past what any deployment needs, and capping silently would leave the running bound different from the configured one with nothing to show for it.
+- A `max_concurrent_tls_handshakes_per_source` **you set explicitly** that is at or above `max_concurrent_tls_handshakes`. A source's share has to be smaller than the budget it is a share of; at or above it the per-source bound can never refuse a connection, because the global budget is exhausted first. Raise `max_concurrent_tls_handshakes` alongside it. Lowering `max_concurrent_tls_handshakes` on its own is always safe — where you have not set the per-source field, its default is fitted to just below the budget rather than refused, so the per-source bound keeps working.
+
+The two timeouts bound the accept path together: a connection has `tls_handshake_timeout_secs` for the handshake and, from the moment it is accepted, at most `tls_handshake_timeout_secs + websocket_upgrade_timeout_secs` to reach a live WebSocket, so whatever the handshake leaves unspent is still available to the upgrade.
 
 `termination_policy` takes one of two forms:
 
@@ -251,26 +306,6 @@ race on hosts running many node processes.
 ```toml
 tokio_console_port = 6669
 tcp_console_port   = 6670
-```
-
-### [p2p_auth]
-
-Optional. Configures external peer authentication against an authentication smart contract. Omit
-the whole section unless your deployment uses one; a validator that omits it performs no external
-peer authentication.
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `auth_sc_address` | string | Address of the authentication smart contract. Must be `0x`-prefixed, valid hexadecimal, and of even length. |
-| `auth_sc_client` | string | URL of the client used to query the contract. Must begin with `http://` or `https://`. |
-
-Both are validated at startup, and the node refuses to start if either is malformed.
-
-**Example:**
-```toml
-[p2p_auth]
-auth_sc_address = "0x1234abcd..."
-auth_sc_client  = "https://auth.example.com"
 ```
 
 ---

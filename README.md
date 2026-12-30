@@ -10,7 +10,7 @@
 
 This repository is the canonical platform for publishing releases of Supra's Validator and RPC node binaries. The code is currently closed-source, and will remain so while the implementation matures. Stable versions will be published in this repository when auditing is complete.
 
-The [Supra Move Framework](https://github.com/Entropy-Foundation/aptos-core/tree/dev/aptos-move/framework/supra-framework) and the [Supra AptosVM](https://github.com/Entropy-Foundation/aptos-core/blob/dev/aptos-move/aptos-vm/src/aptos_vm.rs) can be found in [our fork of aptos-core](https://github.com/Entropy-Foundation/aptos-core).
+The [Supra Move Framework](https://github.com/Entropy-Foundation/supra-framework) has its own repository, with one branch for each network that holds the framework deployed there. SupraMVM, the chain's Move environment, executes it.
 
 
 ## Documentation
