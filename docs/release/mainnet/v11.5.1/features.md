@@ -93,14 +93,14 @@ differed between two validators would match shares to the wrong members.
 **Rotate to the v2 key format.** Where the flag is not yet enabled, do it before it is. Where it is
 already enabled — as it is on Mainnet — a validator whose stored consensus key is still a bare
 Ed25519 key is not eligible for the active validator set, with the same effect as falling below the
-minimum stake: it stays registered but stops being included in the validator set at each epoch
-boundary until it rotates. `supra node identity rotate-keys` performs the rotation. Since v11.5.1
+minimum stake: it stays registered but is dropped from the validator set at the next epoch
+boundary. `supra node identity rotate-keys` performs the rotation. Since v11.5.1
 that command also migrates a pre-v11 `node_identity.pem` automatically; see the
 [Supra CLI change log](./supra_cli.md).
 
-A validator that was dropped for this reason recovers by rotating and then calling
-`join_validator_set`; its stake is untouched throughout. The
-[mainnet status page](../README.md) sets out that recovery path.
+A validator that was dropped for this reason keeps its stake. Rotating its key does not readmit it:
+that takes `join_validator_set`, which aborts while a network's validator set is locked, as it is on
+Mainnet. See the [mainnet status page](../README.md#what-this-means-if-you-run-a-validator).
 
 `join_validator_set` also rejects an unrotated legacy key outright, with
 `EUNROTATED_LEGACY_CONSENSUS_KEY` (`0x3001a`), rather than accepting the join and then never
@@ -342,22 +342,15 @@ and no subset of validators can steer it by choosing what to sign.
 
 **No configuration step is needed to turn randomness on.** Seeding follows `SUPRA_DKG` directly.
 
-#### Where the module comes from
+#### Further reading
 
-`supra_framework::randomness` is Aptos's `randomness` module carried into the Supra framework. Apart
-from the module and package names, the domain-separation tag and formatting, it is unchanged, so the
-Move-level API is identical to Aptos's and **Aptos's own documentation for it applies directly**:
-[Randomness on Aptos](https://aptos.dev/build/smart-contracts/randomness) treats how to design a
-contract around these APIs at more length than this document does, and is worth reading alongside it.
+[Native randomness](https://docs.supra.com/network/move/move-native-randomness) on docs.supra.com
+describes how to design a contract around these APIs.
 
-What differs is underneath. The block seed the module hashes is produced by Supra's consensus and DKG,
-as described above, rather than by the mechanism [AIP-41](https://github.com/aptos-foundation/AIPs/blob/main/aips/aip-41.md)
-specifies — and the module's own doc comments have not caught up. They still present AIP-41 as the
-specification of the mechanism, still state unbiasability without noting the first-epoch case below,
-and still describe the per-transaction counter as 32 bytes where the implementation uses 8. Those
-comments are stale, not a description of different behaviour: the API and the guarantees set out in
-this section are what the code does, and they will be revised in a future release. Until then, prefer
-this section and the Aptos documentation over the comments in the module.
+The block seed that the module hashes is produced by Supra's consensus and DKG, as described above.
+The module's own doc comments at this release describe the mechanism differently, state unbiasability
+without noting the first-epoch case below, and give the per-transaction counter as 32 bytes where the
+implementation uses 8. Where the comments and this section differ, this section is correct.
 
 #### The API
 

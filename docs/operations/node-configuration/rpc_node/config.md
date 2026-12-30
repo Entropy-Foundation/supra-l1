@@ -58,14 +58,14 @@ The file is expected to be located in the the same directory as the `rpc_node` b
 **synchronization**: Configures how the node synchronizes with the network. There are two main modes:
 
 #### WebSocket Synchronization (`ws`)
-Used for direct, real-time synchronization with a validator node over WebSocket. Validators require unique certificates for each client that they serve and generally act as their own Certificate Authorities. Accordingly, you must ask the operator of the validator that you wish to sync from to issue a certificate for your RPC node.
+Used for direct, real-time synchronization with a validator node over WebSocket. Validators require unique certificates for each client that they serve and generally act as their own Certificate Authorities. Accordingly, you must ask the operator of the validator that you wish to sync from to issue a certificate for your RPC node, and to supply the CA certificate that issued it.
 
 **Parameters:**
 - `consensus_rpc` (string): WebSocket address of the validator (e.g., `ws://<VALIDATOR_IP>:26000`).
-- `certificates` (table, optional): TLS configuration for secure connections.
+- `certificates` (table, required): TLS configuration for secure connections. The whole table must be present — a `ws` block without it fails to parse.
   - `cert_path` (string): Path to the TLS certificate file.
   - `private_key_path` (string): Path to the private key file.
-  - `root_ca_cert_path` (string): Path to the root CA certificate file.
+  - `root_ca_cert_path` (string, **required**): Path to the root CA certificate file. This is the only certificate authority the node accepts the validator's certificate from, and the node does not start if the field is missing or blank.
 
 **Example:**
 ```toml

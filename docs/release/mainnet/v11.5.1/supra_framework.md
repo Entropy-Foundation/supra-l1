@@ -1,11 +1,11 @@
 # Supra Framework Change Log
 
-Changes to the Supra Move framework and gas schedule since `aptosvm-v1.16_supra-v1.8.13`, the
+Changes to the Supra Move framework and gas schedule since `v1.8.13`, the
 framework tag released as v11.4.3.
 
-This describes the changes in framework tags `aptosvm-v1.16_supra-v1.8.14` and
-`aptosvm-v1.16_supra-v1.8.15`, the two tags in the window. Everything below is `_v1.8.14` except the
-one entry attributed to `_v1.8.15`.
+This describes the changes in framework tags `v1.8.14` and
+`v1.8.15`, the two tags in the window. Everything below is `v1.8.14` except the
+one entry attributed to `v1.8.15`.
 
 > **The node binary must reach every node — validators and RPC nodes alike — before this framework
 > is published, and adoption must be confirmed rather than assumed.** There is no on-chain gate — the
@@ -16,7 +16,7 @@ one entry attributed to `_v1.8.15`.
 
 ## New Feature Flags
 
-None. `features.move` is byte-identical to `aptosvm-v1.16_supra-v1.8.13`, and no identifier was
+None. `features.move` is byte-identical to `v1.8.13`, and no identifier was
 added to the Rust `FeatureFlag` enum. None of the changes below requires a feature-flag governance
 action; every one lands with the framework upgrade itself.
 
@@ -195,8 +195,7 @@ than requiring a genesis migration.
 
 Documentation only. The doc comments on `supra_vote` and `supra_vote_internal` now state that voting
 is council-based — the voter must be a member of `SupraGovernanceConfig.voters` and each member
-carries one vote — rather than describing the stake-pool-weighted voting inherited from upstream,
-which Supra does not use.
+carries one vote — rather than describing stake-pool-weighted voting, which Supra does not use.
 
 ---
 
@@ -216,7 +215,7 @@ resource from one it could not read — treating a read failure as absence would
 session to the empty slot and report `DKG_SESSION_NOT_IN_PROGRESS` while a session runs, discarding
 every `set_dkg_meta` and `finish` for it.
 
-**This is a change to execution semantics, not to validation alone.** `AptosVM` executes a DKG
+**This is a change to execution semantics, not to validation alone.** SupraMVM executes a DKG
 validator transaction by first validating it and turning a rejection into
 `TransactionStatus::Discard`, so the resolver above runs inside execution, on every node, as part of
 producing the block's result. Two binaries that resolve the session differently therefore produce

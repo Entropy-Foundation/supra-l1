@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Node binary** | `supra_node_v11.7.0` |
-| **Move framework / VM** | `aptosvm-v1.16_supra-v1.8.17` |
+| **Move framework / VM** | `v1.8.17` |
 | **Previous mainnet release** | [v11.5.1](../v11.5.1) |
 
 Changes below are relative to that previous release. Upgrading from further back

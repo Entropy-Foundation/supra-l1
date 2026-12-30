@@ -1,14 +1,14 @@
 # Supra Framework Change Log
 
-Changes to the Supra Move framework and gas schedule since `aptosvm-v1.16_supra-v1.7.28`.
+Changes to the Supra Move framework and gas schedule since `v1.7.28`.
 
-This release ships framework tag `aptosvm-v1.16_supra-v1.8.9`. The thematic sections below
+This release ships framework tag `v1.8.9`. The thematic sections below
 (feature flags, modules, gas schedule) describe the aggregate change through
-`aptosvm-v1.16_supra-v1.8.6`; the tag-headed sections describe what each later tag added.
+`v1.8.6`; the tag-headed sections describe what each later tag added.
 
 ---
 
-## `aptosvm-v1.16_supra-v1.8.6`
+## Framework `v1.8.6`
 
 ### `stake.move`
 
@@ -177,7 +177,7 @@ New parameters for the `class_groups` native functions:
 
 ---
 
-## `aptosvm-v1.16_supra-v1.8.7`
+## Framework `v1.8.7`
 
 ### `stake.move`
 
@@ -192,7 +192,7 @@ Operator impact: a validator that never rotated to a v2 consensus key before v2 
 dropped from the active set at the next epoch transition — the same effect as falling below the
 minimum stake — and becomes `INACTIVE` while retaining its stake. Recovery is
 `rotate_consensus_key` with a v2 key followed by `join_validator_set`; see
-`aptosvm-v1.16_supra-v1.8.9` below, which is what makes that rotation succeed.
+`v1.8.9` below, which is what makes that rotation succeed.
 
 Applying the same test in both places keeps the DKG receiver committee and `set_dkg_output_keys`
 (which read the preview) consistent with the committed consensus committee, and keeps
@@ -203,7 +203,7 @@ Applying the same test in both places keeps the DKG receiver committee and `set_
 
 ---
 
-## `aptosvm-v1.16_supra-v1.8.8`
+## Framework `v1.8.8`
 
 ### `supra_std::eth_trie`
 
@@ -224,7 +224,7 @@ that requires exactly 32 bytes.
 
 ---
 
-## `aptosvm-v1.16_supra-v1.8.9`
+## Framework `v1.8.9`
 
 ### `stake.move`
 
@@ -232,7 +232,7 @@ that requires exactly 32 bytes.
 `rotate_consensus_key` now skips the DKG threshold-key merge when the *stored* key is an unrotated
 legacy key, storing the incoming v2 blob verbatim instead.
 
-This is what completes the recovery path opened by the ejection in `aptosvm-v1.16_supra-v1.8.7`:
+This is what completes the recovery path opened by the ejection in `v1.8.7`:
 the migration rotation previously aborted while trying to parse the stored legacy ed25519 key as a
 `ValidatorPublicKeys` blob in order to merge threshold keys into it. An ejected validator can now
 rotate to a v2 consensus key and call `join_validator_set`, rejoining the active set at the next

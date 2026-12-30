@@ -1,16 +1,16 @@
 # Supra Framework Change Log
 
-Changes to the Supra Move framework and gas schedule since `aptosvm-v1.16_supra-v1.8.9`, the
+Changes to the Supra Move framework and gas schedule since `v1.8.9`, the
 framework tag released as v11.3.6.
 
-This describes the net change across framework tags `aptosvm-v1.16_supra-v1.8.10` through
-`aptosvm-v1.16_supra-v1.8.13`.
+This describes the net change across framework tags `v1.8.10` through
+`v1.8.13`.
 
 ---
 
 ## New Feature Flags
 
-None. The feature-flag set is unchanged from `aptosvm-v1.16_supra-v1.8.9`: no identifiers were
+None. The feature-flag set is unchanged from `v1.8.9`: no identifiers were
 added to `std::features` (`features.move`) or to the Rust `FeatureFlag` enum. The only edits to
 `features.move` are documentation comments on the existing `NEW_ACCOUNTS_DEFAULT_TO_FA_SUPRA_STORE`
 (64) and `OPERATIONS_DEFAULT_TO_FA_SUPRA_STORE` (65) flags, recording that neither may be disabled
@@ -29,7 +29,7 @@ None.
 
 ## Modified Modules
 
-### `aptos_std::any`
+### `0x1::any`
 
 **Breaking change.** `any::new(type_name, data)` is disabled. It now unconditionally aborts with
 the new error code `EDISABLED` (2) via `error::invalid_state`, i.e. abort code `0x30002`.
@@ -37,7 +37,7 @@ the new error code `EDISABLED` (2) via `error::invalid_state`, i.e. abort code `
 Any client or third-party Move module that calls `any::new` will now abort. Values must be built
 with `any::pack`, which records the caller's real type. `any::unpack` is unchanged.
 
-### `aptos_std::from_bcs`
+### `0x1::from_bcs`
 
 **New public function.** `to_vec_vec_u8(v: vector<u8>): vector<vector<u8>>` — BCS-decodes a byte
 vector into a `vector<vector<u8>>`, using the type-checked `from_bytes` path.
@@ -217,8 +217,7 @@ removed, and no Move signature changed.
 
 **New abort code.** The `suite_from_ty_arg!` macro no longer unwraps `type_to_type_tag` on a
 caller-supplied type argument. A type argument whose type tag cannot be constructed now produces an
-ordinary Move abort with code `0x0B0063` (equivalent to `std::error::internal(99)`). The code matches
-the one upstream Aptos uses for this fault.
+ordinary Move abort with code `0x0B0063` (equivalent to `std::error::internal(99)`).
 
 ### `vector_utils` sort natives
 
@@ -243,6 +242,6 @@ be fixed:
 ## Gas Schedule Changes
 
 None. `LATEST_GAS_FEATURE_VERSION` remains `RELEASE_V1_16_SUPRA_V1_8_0` (version 25). No gas
-parameter was added, removed or re-priced — the `aptos-gas-schedule` crate is byte-identical between
-the two tags. The `vector_utils` change above alters how a sort's gas charge is *computed*, not what
+parameter was added, removed or re-priced — the source of the gas schedule is byte-identical
+between the two tags. The `vector_utils` change above alters how a sort's gas charge is *computed*, not what
 it comes to.
